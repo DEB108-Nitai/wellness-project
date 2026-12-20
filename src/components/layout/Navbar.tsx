@@ -28,10 +28,10 @@ const NAV_ITEMS: NavItem[] = [
     id: 'programs',
     label: 'Programs',
     children: [
-      { label: 'All 60-Day Programs', section: '60-days-challenge', hint: 'Compare STI, PTI and TTI' },
-      { label: `${PROGRAMS.STI.name} (STI)`, section: PROGRAM_ANCHORS.STI, hint: 'Program 01' },
-      { label: `${PROGRAMS.PTI.name} (PTI)`, section: PROGRAM_ANCHORS.PTI, hint: 'Program 02' },
-      { label: `${PROGRAMS.TTI.name} (TTI)`, section: PROGRAM_ANCHORS.TTI, hint: 'Program 03' },
+      { label: 'All 60-Day Programs', section: '60-days-challenge', hint: 'Compare TTI, STI and PTI' },
+      { label: `${PROGRAMS.TTI.name} (TTI)`, section: PROGRAM_ANCHORS.TTI, hint: 'Program 01' },
+      { label: `${PROGRAMS.STI.name} (STI)`, section: PROGRAM_ANCHORS.STI, hint: 'Program 02' },
+      { label: `${PROGRAMS.PTI.name} (PTI)`, section: PROGRAM_ANCHORS.PTI, hint: 'Program 03' },
     ],
   },
   {

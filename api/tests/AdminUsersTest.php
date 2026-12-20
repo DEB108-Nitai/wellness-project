@@ -96,8 +96,8 @@ test('anonymise removes every personal detail, keeps answers and scores, and can
     Database::run('INSERT INTO session_answers (session_id, item_id, value) VALUES (?, ?, 4)', [$sid, $item]);
     Database::run("INSERT INTO session_factor_scores (session_id, factor_code, raw_score, z_score, sten, percentile, band) VALUES (?, 'A', 40, 0.5, 6, 60, 'average')", [$sid]);
     Database::run(
-        "INSERT INTO challenge_registrations (ref_code, program, user_id, name, email, phone, age, city, country, cohort_timing, struggles, primary_goal, consent_at, admin_notes)
-         VALUES ('STI-ANON1', 'STI', ?, 'Erase Me', ?, '+919999999999', 31, 'Kolkata', 'IN', 'morning', '[]', 'Sleep better', UTC_TIMESTAMP(), 'Called her')",
+        "INSERT INTO challenge_registrations (ref_code, program, user_id, name, email, phone, age, city, country, address, cohort_timing, struggles, primary_goal, consent_at, admin_notes)
+         VALUES ('STI-ANON1', 'STI', ?, 'Erase Me', ?, '+919999999999', 31, 'Kolkata', 'IN', '5 Park Street, Kolkata', 'morning', '[]', 'Sleep better', UTC_TIMESTAMP(), 'Called her')",
         [$m['id'], $email]
     );
     Database::run('INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)', ['Erase Me', $email, 'Delete my data', 'Please erase my account.']);
@@ -117,7 +117,7 @@ test('anonymise removes every personal detail, keeps answers and scores, and can
     assertSame(1, (int) Database::value('SELECT COUNT(*) FROM session_answers WHERE session_id = ?', [$sid]), 'answers kept');
     assertSame(1, (int) Database::value('SELECT COUNT(*) FROM session_factor_scores WHERE session_id = ?', [$sid]), 'scores kept');
     $r = Database::one("SELECT * FROM challenge_registrations WHERE ref_code = 'STI-ANON1'");
-    assertSame([AdminUsersService::ANON_NAME, "anon-{$m['id']}@invalid", '', null, null, null], [$r['name'], $r['email'], $r['phone'], $r['city'], $r['primary_goal'], $r['admin_notes']]);
+    assertSame([AdminUsersService::ANON_NAME, "anon-{$m['id']}@invalid", '', null, null, null, null], [$r['name'], $r['email'], $r['phone'], $r['city'], $r['address'], $r['primary_goal'], $r['admin_notes']]);
     assertSame(0, (int) Database::value('SELECT COUNT(*) FROM contact_messages WHERE email = ?', [$email]));
     assertSame(0, (int) Database::value('SELECT COUNT(*) FROM newsletter_subscribers WHERE email = ?', [$email]));
     assertSame(0, (int) Database::value('SELECT COUNT(*) FROM audit_logs WHERE details LIKE ?', ['%' . $email . '%']), 'no audit entry still names them');

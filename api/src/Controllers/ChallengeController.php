@@ -9,7 +9,6 @@ use Transenigma\Core\Validator;
 use Transenigma\Services\AuthService;
 use Transenigma\Services\ChallengeService;
 use Transenigma\Services\SpamGuard;
-use Transenigma\Support\Countries;
 use Transenigma\Core\HttpException;
 
 final class ChallengeController
@@ -23,14 +22,17 @@ final class ChallengeController
         if (!isset($body['programs']) && isset($body['program']) && is_string($body['program'])) {
             $body['programs'] = [$body['program']];
         }
+        // The form asked for City + Country until 2026-12-20; a page loaded before the update still sends those.
+        if (!isset($body['address']) && isset($body['city']) && is_string($body['city'])) {
+            $body['address'] = trim($body['city']) . (isset($body['country']) && is_string($body['country']) && $body['country'] !== '' ? ', ' . $body['country'] : '');
+        }
         $data = Validator::validate($body, [
             'programs' => 'required|array|max:3', // an empty list gets its own message from registerMany()
             'name' => 'required|string|min:2|max:100',
             'email' => 'required|email',
             'phone' => 'required|string|max:20|regex:/^\+?[0-9 ()\-.]{7,20}$/',
             'age' => 'required|int|min:1|max:100',
-            'city' => 'required|string|max:100',
-            'country' => 'required|string|max:2',
+            'address' => 'required|string|min:3|max:300',
             'cohortTiming' => 'required|in:' . implode(',', ChallengeService::TIMINGS),
             'struggles' => 'array|max:10',
             'primaryGoal' => 'string|max:1000',
@@ -43,9 +45,6 @@ final class ChallengeController
             if (!is_string($program) || !in_array($program, ChallengeService::PROGRAMS, true)) {
                 throw HttpException::validation(['programs' => 'Please choose from the listed programs.']);
             }
-        }
-        if (!Countries::isValid($data['country'])) {
-            throw HttpException::validation(['country' => 'Please choose a valid country.']);
         }
         // Same answer whether or not the email was already registered (no disclosure of who joined what).
         ChallengeService::registerMany($data, $request);

@@ -16,8 +16,8 @@ export interface AdminRegistration {
   email: string;
   phone: string;
   age: number | null;
-  city: string | null;
-  country: string | null;
+  /** The typed address; for registrations made before 2026-12-20, their city and country. */
+  address: string | null;
   struggles: string[];
   primaryGoal: string | null;
   adminNotes: string | null;
@@ -88,8 +88,6 @@ export interface RegistrationStats {
   byCohort: CountPair[];
   ageBands: CountPair[];
   struggles: CountPair[];
-  cities: CountPair[];
-  countries: CountPair[];
 }
 
 export const adminApi = {

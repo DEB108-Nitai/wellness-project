@@ -4,9 +4,9 @@ export type ProgramCode = 'STI' | 'TTI' | 'PTI';
 export type CohortTiming = 'morning' | 'evening' | 'weekend';
 
 export const PROGRAMS: Record<ProgramCode, { name: string; short: string }> = {
+  TTI: { name: 'Transcendental Therapeutic Intervention', short: 'Transcendental (TTI)' },
   STI: { name: 'Sonic Therapeutic Intervention', short: 'Sonic (STI)' },
   PTI: { name: 'Philosophical Therapeutic Intervention', short: 'Philosophical (PTI)' },
-  TTI: { name: 'Transcendental Therapeutic Intervention', short: 'Transcendental (TTI)' },
 };
 
 /** Must match ChallengeService::STRUGGLES on the server. */
@@ -26,8 +26,8 @@ export interface RegistrationInput {
   email: string;
   phone: string;
   age: number;
-  city: string;
-  country: string;
+  /** One line (owner, 2026-12-20); replaced City + Country. */
+  address: string;
   cohortTiming: CohortTiming;
   struggles: string[];
   primaryGoal?: string;

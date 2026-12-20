@@ -523,7 +523,7 @@ Owner asks: research papers and consultancy projects managed from the admin, and
 
 ## 9. Approved website content (do not change without approval)
 - **STI and TTI:** keep the original wording exactly as it is (owner, 2026-10-05); STI may mention the Hare Krishna mahamantra. Their layout was changed (owner request): all three programs share TTI's design (header → introduction card with a slate photo panel on the left → "Four Pillars" row). STI's four benefit boxes became its pillars; its title gained "(STI)".
-- **Numbering (owner, 2026-10-05):** STI = Program 01, PTI = Program 02, TTI = Program 03.
+- **Numbering (owner, 2026-12-20):** TTI = Program 01, STI = Program 02, PTI = Program 03, in this order on the home page, menu, registration form and admin. (Was STI 01, PTI 02, TTI 03 from 2026-10-05.)
 - **PTI** (approved 2026-10-05, in `PtiProgram.tsx`):
   - Badge: "Program 02 · 60 Days Challenge". Audience badge: "Open to Everyone · No Experience Needed" (replaced "Built for Students & Young Professionals").
   - Tagline: "Fix the thought. The habit fixes itself."
@@ -561,6 +561,7 @@ Owner asks: research papers and consultancy projects managed from the admin, and
 | 2026-10-19 | Launch on DreamHost (staged beside the old site, switched with `mv`). |
 | 2026-10-21 | 60-Day programs open to every age (no note on the site). Replies to messages from the admin. Hero line "Transcend all obstacles, problems and limitations enigmatically". Footer "Our Ventures" removed. Per-page titles in the first HTML: not now. |
 | 2026-10-22 | Animated hero heading (three words, "Transcend all" stays still). Reply subject written by the admin. Newsletter composer and paced sending; scheduling left out. |
+| 2026-12-20 | Research-first home page: hero → research fields ("97 publications across 15 fields of research.") → the three programs (TTI, STI, PTI, renumbered 01–03) → the 16PF test (heading kept; 4-step process, key uses and "What you get" removed, as the 16PF tabs cover them). "Three disciplines. One purpose." removed. Hero text unchanged. The 60-day form asks for one required Address line instead of City + Country; old registrations keep theirs and admin shows them as the address. Admin city/country charts removed. |
 
 ---
 

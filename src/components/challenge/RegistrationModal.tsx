@@ -4,7 +4,6 @@ import { AlertCircle, BookOpen, Check, CheckCircle2, Compass, Loader2, Send, Vol
 import { ApiError } from '../../api/client';
 import { challengeApi, CohortTiming, ProgramCode, PROGRAMS, STRUGGLES } from '../../api/challenge';
 import { useAuth } from '../../context/AuthContext';
-import { useCountries } from '../../hooks/useCountries';
 
 interface Props {
   initialProgram: ProgramCode;
@@ -12,9 +11,9 @@ interface Props {
 }
 
 const PROGRAM_BUTTONS: { code: ProgramCode; icon: React.ElementType; active: string }[] = [
+  { code: 'TTI', icon: Compass, active: 'bg-amber-600 text-white shadow-xs' },
   { code: 'STI', icon: Volume2, active: 'bg-teal-700 text-white shadow-xs' },
   { code: 'PTI', icon: BookOpen, active: 'bg-indigo-600 text-white shadow-xs' },
-  { code: 'TTI', icon: Compass, active: 'bg-amber-600 text-white shadow-xs' },
 ];
 
 // Phones: 44 px tall and 16 px text (smaller text makes iPhones zoom in on focus). Compact on laptops and up.
@@ -28,9 +27,7 @@ export const RegistrationModal: React.FC<Props> = ({ initialProgram, onClose }) 
   const [email, setEmail] = useState(user?.email ?? '');
   const [phone, setPhone] = useState('');
   const [age, setAge] = useState('');
-  const [city, setCity] = useState('');
-  const countries = useCountries();
-  const [country, setCountry] = useState(''); // chosen by the visitor, never assumed
+  const [address, setAddress] = useState('');
   const [cohortTiming, setCohortTiming] = useState<CohortTiming>('morning');
   const [struggles, setStruggles] = useState<string[]>([]);
   const [primaryGoal, setPrimaryGoal] = useState('');
@@ -46,7 +43,7 @@ export const RegistrationModal: React.FC<Props> = ({ initialProgram, onClose }) 
   // Typed something that would be lost? Ask before closing (an accidental Escape or ✕ must not wipe the form).
   const dirty =
     !done &&
-    (phone !== '' || age !== '' || city !== '' || struggles.length > 0 || primaryGoal !== '' || consent ||
+    (phone !== '' || age !== '' || address !== '' || struggles.length > 0 || primaryGoal !== '' || consent ||
       name !== (user?.name ?? '') || email !== (user?.email ?? ''));
   const requestClose = useCallback(() => {
     if (!dirty || window.confirm('Discard your registration? What you have typed will be lost.')) onClose();
@@ -73,8 +70,7 @@ export const RegistrationModal: React.FC<Props> = ({ initialProgram, onClose }) 
     if (programs.length === 0) errs.programs = 'Please choose at least one program.';
     const ageNum = Number(age);
     if (!Number.isInteger(ageNum) || ageNum < 1 || ageNum > 100) errs.age = 'Please enter an age between 1 and 100.';
-    if (!city.trim()) errs.city = 'Please enter your city.';
-    if (!country) errs.country = 'Please choose your country.';
+    if (address.trim().length < 3) errs.address = 'Please enter your address.';
     if (!consent) errs.consent = 'Please accept to continue.';
     if (Object.keys(errs).length) {
       setFieldErrors(errs);
@@ -88,8 +84,7 @@ export const RegistrationModal: React.FC<Props> = ({ initialProgram, onClose }) 
         email: email.trim(),
         phone: phone.trim(),
         age: ageNum,
-        city: city.trim(),
-        country,
+        address: address.trim(),
         cohortTiming,
         struggles,
         ...(primaryGoal.trim() ? { primaryGoal: primaryGoal.trim() } : {}),
@@ -223,28 +218,23 @@ export const RegistrationModal: React.FC<Props> = ({ initialProgram, onClose }) 
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label htmlFor="reg-city" className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
-                    City <span className="text-rose-500">*</span>
-                  </label>
-                  <input id="reg-city" required autoComplete="address-level2" maxLength={100} placeholder="e.g. Pune" value={city} onChange={(e) => setCity(e.target.value)} className={`${input} ${border('city')}`} />
-                  {fieldError('city')}
-                </div>
-                <div>
-                  <label htmlFor="reg-country" className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
-                    Country <span className="text-rose-500">*</span>
-                  </label>
-                  <select id="reg-country" required autoComplete="country" value={country} onChange={(e) => setCountry(e.target.value)} className={`${input} ${border('country')}`}>
-                    <option value="">Select your country…</option>
-                    {countries.list.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldError('country')}
-                </div>
+              <div>
+                <label htmlFor="reg-address" className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">
+                  Address <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="reg-address"
+                  required
+                  autoComplete="street-address"
+                  maxLength={300}
+                  placeholder="e.g. Flat 12, MG Road, Pune 411001"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  aria-invalid={fieldErrors.address ? true : undefined}
+                  aria-describedby={fieldErrors.address ? 'reg-address-error' : undefined}
+                  className={`${input} ${border('address')}`}
+                />
+                {fieldErrors.address && <p id="reg-address-error" className="mt-1 text-[11px] text-rose-600">{fieldErrors.address}</p>}
               </div>
 
               <div>

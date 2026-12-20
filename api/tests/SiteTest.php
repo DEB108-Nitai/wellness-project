@@ -13,7 +13,7 @@ function registration(array $overrides = []): array
 {
     return $overrides + [
         'program' => 'PTI', 'name' => 'Ravi Kumar', 'email' => uniqueEmail(), 'phone' => '+91 98765 43210',
-        'age' => 24, 'city' => 'Pune', 'country' => 'IN', 'cohortTiming' => 'evening',
+        'age' => 24, 'address' => 'Flat 12, MG Road, Pune, Maharashtra 411001', 'cohortTiming' => 'evening',
         'struggles' => ['Stress & Anxiety', 'Distractions'], 'primaryGoal' => 'Build a calm daily routine.', 'consent' => true,
     ];
 }
@@ -96,17 +96,22 @@ test('registration validates phone, age, struggles and respects the open/closed 
     }
 });
 
-test('the 60-day form needs age, city and country as well as name, email and phone', function () {
+test('the 60-day form needs age and address as well as name, email and phone', function () {
     useTestDatabase();
     asGuest();
     captureMail();
     $send = static fn (array $body) => (new \Transenigma\Controllers\ChallengeController())->register(new Request('POST', '/challenge/registrations', [],
         ['REMOTE_ADDR' => '10.30.40.50', 'CONTENT_TYPE' => 'application/json'], json_encode($body, JSON_THROW_ON_ERROR)));
     $full = registration(['formElapsedMs' => 10000]);
-    $e = assertThrows(HttpException::class, fn () => $send(array_diff_key($full, ['age' => 1, 'city' => 1, 'country' => 1])));
-    assertSame(['age', 'city', 'country'], array_keys($e->fields), 'each missing field is named');
-    assertSame(['country'], array_keys(assertThrows(HttpException::class, fn () => $send(['country' => 'XX'] + $full))->fields), 'unknown country refused');
+    $e = assertThrows(HttpException::class, fn () => $send(array_diff_key($full, ['age' => 1, 'address' => 1])));
+    assertSame(['age', 'address'], array_keys($e->fields), 'each missing field is named');
+    assertSame(['address'], array_keys(assertThrows(HttpException::class, fn () => $send(['address' => str_repeat('a', 301)] + $full))->fields), 'over-long address refused');
     assertSame(201, $send($full)->status, 'a complete form registers');
+    assertSame($full['address'], Database::value('SELECT address FROM challenge_registrations WHERE email = ?', [$full['email']]), 'address stored');
+    // A page loaded before the change still sends City + Country: they become the address.
+    $old = array_diff_key(registration(['formElapsedMs' => 10000]), ['address' => 1]) + ['city' => 'Kolkata', 'country' => 'IN'];
+    assertSame(201, $send($old)->status, 'the old form still registers');
+    assertSame('Kolkata, IN', Database::value('SELECT address FROM challenge_registrations WHERE email = ?', [$old['email']]));
 });
 
 test('one form can register for several programs: a row and reference each, one email listing them all', function () {
@@ -114,11 +119,11 @@ test('one form can register for several programs: a row and reference each, one 
     asGuest();
     $mail = captureMail();
     $email = uniqueEmail();
-    $regs = ChallengeService::registerMany(registration(['email' => $email, 'programs' => ['TTI', 'STI']]), authReq());
-    assertSame(['STI', 'TTI'], array_column($regs, 'program'), 'display order, whatever order they were ticked');
+    $regs = ChallengeService::registerMany(registration(['email' => $email, 'programs' => ['STI', 'TTI']]), authReq());
+    assertSame(['TTI', 'STI'], array_column($regs, 'program'), 'display order, whatever order they were ticked');
     assertSame(2, (int) Database::value('SELECT COUNT(*) FROM challenge_registrations WHERE email = ?', [$email]));
     assertSame(1, count($mail), 'one email for the whole form');
-    assertTrue(str_contains($mail[0]['subject'], 'STI and TTI'));
+    assertTrue(str_contains($mail[0]['subject'], 'TTI and STI'));
     assertTrue(str_contains($mail[0]['text'], $regs[0]['ref']) && str_contains($mail[0]['text'], $regs[1]['ref']), 'both references');
 
     // STI is already held: only PTI is new, and the one email says STI was kept as it was.
@@ -126,14 +131,14 @@ test('one form can register for several programs: a row and reference each, one 
     assertSame(['PTI'], array_column($more, 'program'));
     assertSame(2, count($mail));
     assertTrue(str_starts_with($mail[1]['subject'], 'Registered successfully'));
-    assertTrue(str_contains($mail[1]['text'], 'already registered for the Sonic Therapeutic Intervention (STI)') && str_contains($mail[1]['text'], $regs[0]['ref']));
+    assertTrue(str_contains($mail[1]['text'], 'already registered for the Sonic Therapeutic Intervention (STI)') && str_contains($mail[1]['text'], $regs[1]['ref']));
 
     // Everything chosen is already held: nothing stored, one "already registered" email with each reference.
     assertSame([], ChallengeService::registerMany(registration(['email' => $email, 'programs' => ['STI', 'PTI', 'TTI']]), authReq()));
     assertSame(3, (int) Database::value('SELECT COUNT(*) FROM challenge_registrations WHERE email = ?', [$email]));
     assertSame(3, count($mail));
     assertTrue(str_starts_with($mail[2]['subject'], 'You are already registered'));
-    assertTrue(str_contains($mail[2]['subject'], 'STI, PTI, TTI'));
+    assertTrue(str_contains($mail[2]['subject'], 'TTI, STI, PTI'));
     assertTrue(str_contains($mail[2]['text'], $more[0]['ref']));
 });
 
@@ -192,9 +197,9 @@ test('CSV export keeps every value in its own cell, even with backslash-quote tr
         $rows[] = $row;
     }
     assertSame(2, count($rows), 'header + one row');
-    assertSame(14, count($rows[1]), 'no extra cells');
     assertSame($tricky, $rows[1][3], 'name cell intact');
-    assertSame($goal, $rows[1][11], 'goal cell intact');
+    assertSame(13, count($rows[1]), 'no extra cells');
+    assertSame($goal, $rows[1][10], 'goal cell intact');
 });
 
 test('the programs are open to every age: a child registers and counts as "Under 18", while the 16PF test keeps its minimum age', function () {
@@ -204,22 +209,22 @@ test('the programs are open to every age: a child registers and counts as "Under
     $tag = 'Kidstown' . bin2hex(random_bytes(2));
     $send = static fn (array $body) => (new \Transenigma\Controllers\ChallengeController())->register(new Request('POST', '/challenge/registrations', [],
         ['REMOTE_ADDR' => '10.30.40.51', 'CONTENT_TYPE' => 'application/json'], json_encode($body, JSON_THROW_ON_ERROR)));
-    $body = registration(['age' => 9, 'city' => $tag, 'formElapsedMs' => 10000]);
+    $body = registration(['age' => 9, 'address' => $tag, 'formElapsedMs' => 10000]);
     assertSame(201, $send($body)->status);
-    assertSame(9, (int) Database::value('SELECT age FROM challenge_registrations WHERE city = ?', [$tag]));
+    assertSame(9, (int) Database::value('SELECT age FROM challenge_registrations WHERE address = ?', [$tag]));
     assertSame(422, assertThrows(HttpException::class, fn () => $send(['age' => 0] + $body))->status, 'an age is still required');
     assertSame(1, array_column(ChallengeService::stats(['q' => $tag])['ageBands'], 'count', 'label')['Under 18']);
     assertSame(18, SettingsService::int('min_age'), 'the 16PF minimum age is unchanged');
 });
 
-test('registration charts count by day, program, status, schedule, age, struggle and city, over the same filters as the list', function () {
+test('registration charts count by day, program, status, schedule, age and struggle, over the same filters as the list', function () {
     useTestDatabase();
     asGuest();
     captureMail();
-    $tag = 'Statsville' . bin2hex(random_bytes(2)); // isolates these rows through the q filter (city)
-    ChallengeService::register(registration(['program' => 'STI', 'age' => 22, 'city' => " $tag ", 'cohortTiming' => 'morning', 'struggles' => ['Distractions']]), authReq());
-    ChallengeService::register(registration(['program' => 'PTI', 'age' => 40, 'city' => strtolower($tag), 'cohortTiming' => 'evening']), authReq());
-    $third = ChallengeService::register(registration(['program' => 'PTI', 'city' => strtoupper($tag), 'cohortTiming' => 'evening', 'struggles' => ['Distractions', 'Stress & Anxiety']]), authReq());
+    $tag = 'Statsville' . bin2hex(random_bytes(2)); // isolates these rows through the q filter (address)
+    ChallengeService::register(registration(['program' => 'STI', 'age' => 22, 'address' => " $tag ", 'cohortTiming' => 'morning', 'struggles' => ['Distractions']]), authReq());
+    ChallengeService::register(registration(['program' => 'PTI', 'age' => 40, 'address' => strtolower($tag), 'cohortTiming' => 'evening']), authReq());
+    $third = ChallengeService::register(registration(['program' => 'PTI', 'address' => strtoupper($tag), 'cohortTiming' => 'evening', 'struggles' => ['Distractions', 'Stress & Anxiety']]), authReq());
     Database::run("UPDATE challenge_registrations SET status = 'confirmed', age = NULL WHERE ref_code = ?", [$third['ref']]);
 
     $s = ChallengeService::stats(['q' => $tag]);
@@ -231,7 +236,7 @@ test('registration charts count by day, program, status, schedule, age, struggle
     assertSame(['morning' => 1, 'evening' => 2, 'weekend' => 0], $map($s['byCohort']));
     assertSame(['Under 18' => 0, '18–24' => 1, '25–34' => 0, '35–44' => 1, '45–54' => 0, '55+' => 0, 'Not given' => 1], $map($s['ageBands']));
     assertSame(['label' => 'Distractions', 'count' => 3], $s['struggles'][0]);
-    assertSame([['label' => mb_convert_case($tag, MB_CASE_TITLE), 'count' => 3]], $s['cities'], 'city spellings grouped');
+    assertTrue(!isset($s['cities']) && !isset($s['countries']), 'no city or country charts any more');
     assertSame(30, count($s['byDay']), 'last 30 days by default');
     $today = end($s['byDay']);
     assertSame(gmdate('Y-m-d'), $today['day']);

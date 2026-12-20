@@ -110,7 +110,7 @@ export const PrivacyTermsView: React.FC<PrivacyTermsViewProps> = ({ initialTab =
           <div className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900 font-heading">2. Educational & Non-Clinical Disclaimer</h2>
             <p>
-              The 16 Personality Factors assessment and the 60-Day Challenges (STI, PTI and TTI) are educational and self-developmental frameworks. They do not constitute medical, clinical psychiatric, or diagnostic services.
+              The 16 Personality Factors assessment and the 60-Day Challenges (TTI, STI and PTI) are educational and self-developmental frameworks. They do not constitute medical, clinical psychiatric, or diagnostic services.
             </p>
           </div>
 

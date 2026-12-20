@@ -32,8 +32,8 @@ final class ChallengeService
     ];
     private const REF_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
-    /** Display order everywhere on the site: Program 01, 02, 03. */
-    public const DISPLAY_ORDER = ['STI', 'PTI', 'TTI'];
+    /** Display order everywhere on the site: Program 01 TTI, 02 STI, 03 PTI (owner, 2026-12-20). */
+    public const DISPLAY_ORDER = ['TTI', 'STI', 'PTI'];
 
     /**
      * Public registration for one program (CH-2 … CH-5). Returns the new registration, or null when this email
@@ -120,12 +120,12 @@ final class ChallengeService
             $ref = $program . '-60-' . self::randomCode();
             try {
                 return Database::insert(
-                    'INSERT INTO challenge_registrations (ref_code, program, user_id, name, email, phone, age, city, country,
+                    'INSERT INTO challenge_registrations (ref_code, program, user_id, name, email, phone, age, address,
                         cohort_timing, struggles, primary_goal, consent_at, ip_hash)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)',
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)',
                     [
                         $ref, $program, $user ? (int) $user['id'] : null, $data['name'], $data['email'], $data['phone'],
-                        $data['age'] ?? null, $data['city'] ?? null, $data['country'] ?? null, $data['cohortTiming'],
+                        $data['age'] ?? null, $data['address'] ?? null, $data['cohortTiming'],
                         json_encode($struggles, JSON_UNESCAPED_UNICODE), $data['primaryGoal'] ?? null, $request->ipHash(),
                     ]
                 );
@@ -175,14 +175,14 @@ final class ChallengeService
 
     /**
      * Charts for the admin registrations page, over the same filters as the list: registrations per day and
-     * program, and the breakdowns by program, status, schedule, struggle, age band, city and country.
+     * program, and the breakdowns by program, status, schedule, struggle and age band.
      * The daily series covers the chosen dates, or the last 30 days.
      */
     public static function stats(array $filters): array
     {
         [$where, $params] = self::filterSql($filters);
         $rows = Database::all(
-            "SELECT r.program, r.status, r.cohort_timing, r.struggles, r.age, r.city, r.country, DATE(r.created_at) AS day
+            "SELECT r.program, r.status, r.cohort_timing, r.struggles, r.age, DATE(r.created_at) AS day
              FROM challenge_registrations r $where",
             $params
         );
@@ -203,7 +203,7 @@ final class ChallengeService
         $byStatus = array_fill_keys(self::STATUSES, 0);
         $byCohort = array_fill_keys(self::TIMINGS, 0);
         $ages = ['Under 18' => 0, '18–24' => 0,'25–34' => 0, '35–44' => 0, '45–54' => 0, '55+' => 0, 'Not given' => 0];
-        $struggles = $cities = $countries = [];
+        $struggles = [];
         foreach ($rows as $r) {
             $byProgram[$r['program']]++;
             $byStatus[$r['status']]++;
@@ -225,10 +225,6 @@ final class ChallengeService
                 default => '55+',
             };
             $ages[$band]++;
-            // Cities are typed freely: group "pune", "Pune " and "PUNE" together.
-            $city = $r['city'] === null ? null : mb_convert_case(trim($r['city']), MB_CASE_TITLE);
-            $bump($cities, $city);
-            $bump($countries, $r['country']);
         }
         $pairs = static fn (array $counts): array => array_map(
             static fn ($k, $v): array => ['label' => (string) $k, 'count' => $v], array_keys($counts), array_values($counts)
@@ -248,8 +244,6 @@ final class ChallengeService
             'byCohort' => $pairs($byCohort),
             'ageBands' => $pairs($ages),
             'struggles' => $top($struggles, 10),
-            'cities' => $top($cities, 8),
-            'countries' => $top($countries, 8),
         ];
     }
 
@@ -278,11 +272,11 @@ final class ChallengeService
     {
         [$where, $params] = self::filterSql($filters);
         $out = Csv::open();
-        Csv::row($out, ['Reference', 'Program', 'Status', 'Name', 'Email', 'Phone', 'Age', 'City', 'Country', 'Timing', 'Struggles', 'Goal', 'Admin notes', 'Registered (UTC)']);
+        Csv::row($out, ['Reference', 'Program', 'Status', 'Name', 'Email', 'Phone', 'Age', 'Address', 'Timing', 'Struggles', 'Goal', 'Admin notes', 'Registered (UTC)']);
         $stmt = Database::run("SELECT r.* FROM challenge_registrations r $where ORDER BY r.created_at DESC", $params);
         while ($r = $stmt->fetch()) {
             Csv::row($out, [
-                $r['ref_code'], $r['program'], $r['status'], $r['name'], $r['email'], $r['phone'], $r['age'], $r['city'], $r['country'],
+                $r['ref_code'], $r['program'], $r['status'], $r['name'], $r['email'], $r['phone'], $r['age'], self::address($r),
                 $r['cohort_timing'], implode('; ', json_decode($r['struggles'], true) ?: []), $r['primary_goal'], $r['admin_notes'], $r['created_at'],
             ]);
         }
@@ -318,9 +312,9 @@ final class ChallengeService
             $params[] = $f['to'] . ' 00:00:00';
         }
         if (!empty($f['q'])) {
-            $where[] = '(r.name LIKE ? OR r.email LIKE ? OR r.ref_code LIKE ? OR r.city LIKE ? OR r.phone LIKE ?)';
+            $where[] = '(r.name LIKE ? OR r.email LIKE ? OR r.ref_code LIKE ? OR r.address LIKE ? OR r.city LIKE ? OR r.phone LIKE ?)';
             $like = '%' . addcslashes($f['q'], '%_\\') . '%';
-            array_push($params, $like, $like, $like, $like, $like);
+            array_push($params, $like, $like, $like, $like, $like, $like);
         }
         return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $params];
     }
@@ -345,13 +339,22 @@ final class ChallengeService
             'email' => $r['email'],
             'phone' => $r['phone'],
             'age' => $r['age'] === null ? null : (int) $r['age'],
-            'city' => $r['city'],
-            'country' => $r['country'],
+            'address' => self::address($r),
             'struggles' => json_decode($r['struggles'], true) ?: [],
             'primaryGoal' => $r['primary_goal'],
             'adminNotes' => $r['admin_notes'],
             'userId' => $r['user_id'] === null ? null : (int) $r['user_id'],
         ];
+    }
+
+    /** The typed address, or for a registration made before 2026-12-20 its city and country. */
+    private static function address(array $r): ?string
+    {
+        if ($r['address'] !== null && $r['address'] !== '') {
+            return $r['address'];
+        }
+        $old = implode(', ', array_filter([$r['city'], $r['country']], static fn ($v): bool => $v !== null && $v !== ''));
+        return $old === '' ? null : $old;
     }
 
     private static function placeholders(array $values): string

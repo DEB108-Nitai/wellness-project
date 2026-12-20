@@ -387,7 +387,7 @@ const AnonymiseDialog: React.FC<{ user: AdminUserDetail; onClose: () => void; on
         <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
           <li>Name and email removed; the account is closed and can’t sign in.</li>
           <li>Test nicknames, occupation and own-words gender removed; answers and scores kept for research.</li>
-          <li>60-day registrations lose name, email, phone, city, goal and notes.</li>
+          <li>60-day registrations lose name, email, phone, address, goal and notes.</li>
           <li>Contact messages and the newsletter sign-up are deleted.</li>
         </ul>
         <Input

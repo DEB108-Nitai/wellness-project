@@ -8,7 +8,7 @@ import { BarList, SERIES_COLORS, SINGLE, StackedColumns } from './charts';
 import { ErrorBox, LoadingBlock, PageHeader, Panel, StatTile } from './ui';
 
 /** Admin home (PRD ADM-1): the numbers that matter today, each linking to its section. */
-const ORDER: ProgramCode[] = ['STI', 'PTI', 'TTI'];
+const ORDER: ProgramCode[] = ['TTI', 'STI', 'PTI'];
 const shortDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
 const ago = (iso: string) => {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
