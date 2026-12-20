@@ -67,7 +67,7 @@ try {
   await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
   await page.waitFor(`[...document.querySelectorAll('section[aria-label="Registrations per day"] [role=status]')].some(e => e.innerText.includes('Total'))`, 5000);
   await page.screenshot(`${OUT}admin-06b-tooltip.png`);
-  step('day tooltip lists STI, PTI, TTI and the total');
+  step('day tooltip lists the three programs and the total');
 
   await page.fill('select[aria-label="Program"]', 'PTI');
   await page.waitFor(`/Registrations\\s*\\(13\\)/.test(document.body.innerText)`, 15000);

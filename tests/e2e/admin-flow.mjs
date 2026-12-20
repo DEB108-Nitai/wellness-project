@@ -40,8 +40,7 @@ async function fillRegistration(page) {
   await page.fill('#reg-email', visitor);
   await page.fill('#reg-phone', '+91 98765 43210');
   await page.fill('#reg-age', '27');
-  await page.fill('#reg-city', 'Pune');
-  await page.fill('#reg-country', 'IN');
+  await page.fill('#reg-address', 'Flat 12, MG Road, Pune, Maharashtra 411001');
 }
 const consent = () => `document.getElementById('reg-consent').click()`;
 const ticked = () => `[...document.querySelectorAll('[role=dialog] fieldset input[type=checkbox]')].map(c => c.checked)`;
@@ -59,25 +58,25 @@ try {
   await page.goto(`${BASE}/#60-days-challenge`);
   await page.waitText('Our Three 60-Day');
   const order = await page.eval(`(() => { const t = document.body.innerText;
-    return [t.indexOf('Sonic Therapeutic Intervention'), t.indexOf('Philosophical Therapeutic Intervention'), t.indexOf('Transcendental Therapeutic Intervention (TTI)')]; })()`);
-  if (!(order[0] < order[1] && order[1] < order[2])) throw new Error('program order is not STI → PTI → TTI: ' + order);
-  step('programs appear in order STI → PTI → TTI');
+    return [t.indexOf('Transcendental Therapeutic Intervention (TTI)'), t.indexOf('Sonic Therapeutic Intervention'), t.indexOf('Philosophical Therapeutic Intervention')]; })()`);
+  if (!(order[0] < order[1] && order[1] < order[2])) throw new Error('program order is not TTI → STI → PTI: ' + order);
+  step('programs appear in order TTI → STI → PTI');
 
   await page.clickText('Start the PTI Challenge', 'button');
   await page.waitText('60-Day Challenge Registration');
-  if (JSON.stringify(await page.eval(ticked())) !== '[false,true,false]') throw new Error('the PTI button should open the form with only PTI ticked');
-  if ((await page.eval(`document.getElementById('reg-country').value`)) !== '') throw new Error('country should start empty');
+  if (JSON.stringify(await page.eval(ticked())) !== '[false,false,true]') throw new Error('the PTI button should open the form with only PTI ticked');
+  if ((await page.eval(`document.getElementById('reg-address').value`)) !== '') throw new Error('address should start empty');
+  if (await page.eval(`!!document.getElementById('reg-city') || !!document.getElementById('reg-country')`)) throw new Error('City / Country should be gone');
   await page.fill('#reg-name', 'Rahul Sharma');
   await page.fill('#reg-email', visitor);
   await page.fill('#reg-phone', '+91 98765 43210');
   await page.clickText('Philosophical (PTI)', '[role=dialog] label'); // untick: nothing chosen
   await page.clickText('Confirm 60-Day Challenge Registration', 'button');
   await page.waitText('Please choose at least one program.');
-  await page.waitText('Please enter your city.');
-  await page.waitText('Please choose your country.');
+  await page.waitText('Please enter your address.');
   await page.waitText('Please accept to continue');
   await page.clickText('Philosophical (PTI)', '[role=dialog] label');
-  step('a program, age, city, country and consent are required; the clicked program starts ticked, country starts empty');
+  step('a program, age, address and consent are required; the clicked program starts ticked, address starts empty');
   await fillRegistration(page);
   await page.clickText('Evening Track', 'button');
   await page.clickText('Stress & Anxiety', 'button');
@@ -147,8 +146,8 @@ try {
   await page.clickText('Save changes', 'button');
   await page.waitText('Saved.');
   await page.eval(`document.querySelector('[role=dialog] button[aria-label=Close]')?.click()`);
-  if (sql(`SELECT CONCAT(status, '|', country) FROM challenge_registrations WHERE email = '${visitor}' AND program = 'PTI'`) !== 'confirmed|IN') throw new Error('registration not confirmed, or the country was not saved');
-  step('registration found by email, PTI filter, confirmed (country IN saved)');
+  if (sql(`SELECT CONCAT(status, '|', address) FROM challenge_registrations WHERE email = '${visitor}' AND program = 'PTI'`) !== 'confirmed|Flat 12, MG Road, Pune, Maharashtra 411001') throw new Error('registration not confirmed, or the address was not saved');
+  step('registration found by email, PTI filter, confirmed (address saved)');
 
   // 5. The message: opened and marked handled.
   await page.goto(`${BASE}/admin/messages`);

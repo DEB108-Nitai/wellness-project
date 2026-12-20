@@ -54,11 +54,11 @@ export function useAppNavigate(): (view: string, param?: string) => void {
   );
 }
 
-/** In-page anchors of the three program blocks on the home page (fixed order STI, PTI, TTI). */
+/** In-page anchors of the three program blocks on the home page (fixed order TTI, STI, PTI). */
 export const PROGRAM_ANCHORS = {
+  TTI: 'transcendental-intervention',
   STI: 'sonic-therapy',
   PTI: 'philosophical-intervention',
-  TTI: 'transcendental-intervention',
 } as const;
 
 /**

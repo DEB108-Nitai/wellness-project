@@ -76,6 +76,16 @@ export const ChallengeSection: React.FC = () => {
               All 60-Day Programs (3)
             </button>
             <button
+              onClick={() => setActiveTab('tti')}
+              className={`min-h-11 lg:min-h-0 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'tti'
+                  ? 'bg-amber-700 text-white shadow-md'
+                  : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-50'
+              }`}
+            >
+              <span>Transcendental (TTI)</span>
+            </button>
+            <button
               onClick={() => setActiveTab('sti')}
               className={`min-h-11 lg:min-h-0 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                 activeTab === 'sti'
@@ -97,27 +107,11 @@ export const ChallengeSection: React.FC = () => {
               <BookOpen className="w-3.5 h-3.5" />
               <span>Philosophical (PTI)</span>
             </button>
-            <button
-              onClick={() => setActiveTab('tti')}
-              className={`min-h-11 lg:min-h-0 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'tti'
-                  ? 'bg-amber-700 text-white shadow-md'
-                  : 'bg-white text-amber-900 border border-amber-200 hover:bg-amber-50'
-              }`}
-            >
-              <span>Transcendental (TTI)</span>
-            </button>
           </div>
         </div>
 
-        {/* PROGRAM 01: SONIC THERAPEUTIC INTERVENTION (STI) */}
-        {(activeTab === 'both' || activeTab === 'sti') && <StiProgram onRegister={() => setModalProgram('STI')} />}
-
-        {/* PROGRAM 02: PHILOSOPHICAL THERAPEUTIC INTERVENTION (PTI) */}
-        {(activeTab === 'both' || activeTab === 'pti') && <PtiProgram onRegister={() => setModalProgram('PTI')} />}
-
         {/* ========================================================================= */}
-        {/* PROGRAM 03: TRANSCENDENTAL THERAPEUTIC INTERVENTION (TTI) */}
+        {/* PROGRAM 01: TRANSCENDENTAL THERAPEUTIC INTERVENTION (TTI) */}
         {/* ========================================================================= */}
         {(activeTab === 'both' || activeTab === 'tti') && (
           <div id={PROGRAM_ANCHORS.TTI} className="scroll-mt-24 bg-white rounded-3xl border border-amber-200/90 shadow-xl overflow-hidden space-y-8">
@@ -126,7 +120,7 @@ export const ChallengeSection: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-100 pb-6">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider border border-amber-300">
-                    <span>Program 03 · 60 Days Challenge</span>
+                    <span>Program 01 · 60 Days Challenge</span>
                   </div>
                   <h3 className="text-2xl sm:text-4xl font-black text-slate-900 font-heading">
                     Transcendental Therapeutic Intervention (TTI)
@@ -310,9 +304,15 @@ export const ChallengeSection: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* PROGRAM 02: SONIC THERAPEUTIC INTERVENTION (STI) */}
+        {(activeTab === 'both' || activeTab === 'sti') && <StiProgram onRegister={() => setModalProgram('STI')} />}
+
+        {/* PROGRAM 03: PHILOSOPHICAL THERAPEUTIC INTERVENTION (PTI) */}
+        {(activeTab === 'both' || activeTab === 'pti') && <PtiProgram onRegister={() => setModalProgram('PTI')} />}
       </div>
 
-      {/* Unified registration modal for STI / PTI / TTI */}
+      {/* Unified registration modal for TTI / STI / PTI */}
       {modalProgram && <RegistrationModal initialProgram={modalProgram} onClose={() => setModalProgram(null)} />}
     </section>
   );

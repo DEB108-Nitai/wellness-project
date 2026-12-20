@@ -156,7 +156,7 @@ final class AdminUsersService
             // Their own words about the test may name or describe them; the star rating stays.
             Database::run('UPDATE session_reviews r JOIN test_sessions s ON s.id = r.session_id SET r.comment = NULL WHERE s.user_id = ?', [$id]);
             Database::run(
-                "UPDATE challenge_registrations SET name = ?, email = ?, phone = '', city = NULL, primary_goal = NULL, admin_notes = NULL, ip_hash = NULL
+                "UPDATE challenge_registrations SET name = ?, email = ?, phone = '', city = NULL, address = NULL, primary_goal = NULL, admin_notes = NULL, ip_hash = NULL
                  WHERE user_id = ?" . ($verified ? ' OR email = ?' : ''),
                 $verified ? [self::ANON_NAME, $anonEmail, $id, $email] : [self::ANON_NAME, $anonEmail, $id]
             );

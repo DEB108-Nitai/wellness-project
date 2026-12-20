@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, Brain, Compass, Gem, Library, Lightbulb, Repeat, 
 import { ProgramPhoto } from './ProgramPhoto';
 
 /**
- * Program 02 — Philosophical Therapeutic Intervention (copy approved by the owner on 2026-10-05).
+ * Program 03 — Philosophical Therapeutic Intervention (copy approved by the owner on 2026-10-05).
  * Layout mirrors TTI (header → introduction card → four pillars) in a calm lavender / sky palette.
  */
 export const PtiProgram: React.FC<{ onRegister: () => void }> = ({ onRegister }) => (
@@ -14,7 +14,7 @@ export const PtiProgram: React.FC<{ onRegister: () => void }> = ({ onRegister })
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold uppercase tracking-wider border border-indigo-200">
             <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Program 02 · 60 Days Challenge</span>
+            <span>Program 03 · 60 Days Challenge</span>
           </div>
           <h3 className="text-2xl sm:text-4xl font-black text-slate-900 font-heading">Philosophical Therapeutic Intervention (PTI)</h3>
           <p className="text-sm sm:text-base italic text-slate-600">“Fix the thought. The habit fixes itself.”</p>

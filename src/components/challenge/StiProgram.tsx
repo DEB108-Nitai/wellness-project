@@ -3,7 +3,7 @@ import { ArrowRight, Headphones, Heart, Sun, Users, Volume2, Waves } from 'lucid
 import { ProgramPhoto } from './ProgramPhoto';
 
 /**
- * Program 01 — Sonic Therapeutic Intervention. Wording is the owner-approved original;
+ * Program 02 — Sonic Therapeutic Intervention. Wording is the owner-approved original;
  * layout mirrors TTI (header → introduction card → four pillars) in a calm teal palette.
  */
 export const StiProgram: React.FC<{ onRegister: () => void }> = ({ onRegister }) => (
@@ -14,7 +14,7 @@ export const StiProgram: React.FC<{ onRegister: () => void }> = ({ onRegister })
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-teal-50 text-teal-800 text-xs font-bold uppercase tracking-wider border border-teal-200">
             <Volume2 className="w-3.5 h-3.5 text-teal-600" />
-            <span>Program 01 · 60 Days Challenge</span>
+            <span>Program 02 · 60 Days Challenge</span>
           </div>
           <h3 className="text-2xl sm:text-4xl font-black text-slate-900 font-heading">Sonic Therapeutic Intervention (STI)</h3>
           <p className="text-sm sm:text-base italic text-slate-600">“Don’t Bloop, get out of the loop • Elevate Your Consciousness, Uplift Your Modes”</p>

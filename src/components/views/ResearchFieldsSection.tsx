@@ -79,13 +79,13 @@ export const ResearchFieldsSection: React.FC = () => {
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">Trans Enigma Research Foundation</p>
             <h2 id="research-fields-title" className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-heading text-balance">
+              {/* Owner-approved heading (2026-12-20); both counts are live. */}
               {data
-                ? `${data.totals.categories} ${data.totals.categories === 1 ? 'field' : 'fields'} of research behind everything we build.`
-                : 'Fields of research behind everything we build.'}
+                ? `${data.totals.publications} ${data.totals.publications === 1 ? 'publication' : 'publications'} across ${data.totals.categories} ${data.totals.categories === 1 ? 'field' : 'fields'} of research.`
+                : 'Publications across our fields of research.'}
             </h2>
             <p className="text-base text-slate-600 leading-relaxed text-pretty">
-              {data ? `${data.totals.publications} publications` : 'Publications'} across psychology, leadership, governance,
-              spirituality, materials science and computing. Choose a field to read its papers.
+              Psychology, leadership, governance, spirituality, materials science and computing. Choose a field to read its papers.
             </p>
           </div>
           <Link

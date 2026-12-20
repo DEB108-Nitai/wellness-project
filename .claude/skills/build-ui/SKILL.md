@@ -41,7 +41,7 @@ $ARGUMENTS
    - Results/report screens must still print: use the `.no-print` / `.print-only` / `.page-break` classes in `index.css`.
 6. **Respect product rules.**
    - Guests can take the test, but results stay locked (`RESULTS_LOCKED`) until sign-up.
-   - Program order is always STI (01) → PTI (02) → TTI (03). After registration the UI shows only "Registered successfully".
+   - Program order is always TTI (01) → STI (02) → PTI (03) (owner, 2026-12-20). After registration the UI shows only "Registered successfully".
    - Roles are `user` and `admin` only.
    - Read settings-driven values (items per page, support email, maintenance, challenges open) from `useSettings()`. Never hard-code them.
 7. **Run and check it visually.** Start XAMPP (Apache + MySQL) and `npm run dev` (http://localhost:3000), then click through the real flow. For screenshots at desktop and phone widths, use the CDP helper in `tests/e2e/cdp.mjs`, following `tests/e2e/challenge-shots.mjs`. Output goes to `tests/e2e/shots/`, which git ignores. Look at the screenshots before saying the work is done.

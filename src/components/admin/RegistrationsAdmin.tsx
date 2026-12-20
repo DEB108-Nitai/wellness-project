@@ -11,7 +11,7 @@ import { ErrorBox, PageHeader, StatTile } from './ui';
  * 60-Day registrations (owner ask: "very nicely depicted"; PRD ADM-4). One filter row scopes everything
  * below it: the tiles, the charts, the table and the CSV export.
  */
-const ORDER: ProgramCode[] = ['STI', 'PTI', 'TTI'];
+const ORDER: ProgramCode[] = ['TTI', 'STI', 'PTI'];
 const TIMINGS: CohortTiming[] = ['morning', 'evening', 'weekend'];
 type Range = 'all' | '7' | '30' | '90' | 'custom';
 
@@ -130,7 +130,7 @@ export const RegistrationsAdmin: React.FC = () => {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Name, email, phone, city or reference"
+            placeholder="Name, email, phone, address or reference"
             className={`${control} w-full pl-10`}
           />
         </label>
@@ -165,14 +165,13 @@ export const RegistrationsAdmin: React.FC = () => {
                 [
                   [
                     'By program',
-                    // Always STI → PTI → TTI (product rule), whatever order the server sends.
+                    // Always TTI → STI → PTI (product rule), whatever order the server sends.
                     ORDER.map((code) => ({ label: PROGRAMS[code].short, count: stats.byProgram.find((p) => p.label === code)?.count ?? 0, color: SERIES_COLORS[code] })),
                   ],
                   ['By status', stats.byStatus.map((p) => ({ ...p, label: cap(p.label) }))],
                   ['By schedule', stats.byCohort.map((p) => ({ ...p, label: cap(p.label) }))],
                   ['Age', stats.ageBands],
                   ['What they struggle with', stats.struggles],
-                  ['Top cities', stats.cities],
                 ] as [string, { label: string; count: number; color?: string }[]][]
               ).map(([title, items]) => (
                 <ChartCard key={title} title={title} table={{ head: [title === 'Age' ? 'Age band' : 'Group', 'Registrations'], rows: items.map((i) => [i.label, i.count]) }}>

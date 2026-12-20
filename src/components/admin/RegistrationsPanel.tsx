@@ -100,7 +100,10 @@ export const RegistrationsTable: React.FC<{ filters: RegistrationFilters; onChan
                 <td className="py-3 px-4 font-mono font-bold text-slate-800">{r.ref}</td>
                 <td className="py-3 px-4">
                   <div className="font-semibold text-slate-900">{r.name}</div>
-                  <div className="text-[11px] text-slate-500">{[r.age ? `${r.age}y` : null, r.city].filter(Boolean).join(' · ')}</div>
+                  {/* Addresses can be long: one line here, in full in the detail view. */}
+                  <div className="text-[11px] text-slate-500 max-w-56 truncate" title={r.address ?? undefined}>
+                    {[r.age ? `${r.age}y` : null, r.address].filter(Boolean).join(' · ')}
+                  </div>
                 </td>
                 <td className="py-3 px-4">
                   <div className="text-slate-800">{r.email}</div>
@@ -184,14 +187,14 @@ const RegistrationDetail: React.FC<{ registration: AdminRegistration; onClose: (
             ['Email', r.email],
             ['Phone', r.phone],
             ['Age', r.age ?? '—'],
-            ['City', r.city ?? '—'],
             ['Schedule', r.cohortTiming],
             ['Registered', fmtDate(r.createdAt)],
             ['Account', r.userId ? `User #${r.userId}` : 'Guest'],
+            ['Address', r.address ?? '—'],
           ].map(([k, v]) => (
-            <div key={String(k)} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div key={String(k)} className={`p-2.5 rounded-xl bg-slate-50 border border-slate-100 ${k === 'Address' ? 'col-span-2' : ''}`}>
               <dt className="text-slate-400">{k}</dt>
-              <dd className="font-semibold text-slate-800 break-all">{v}</dd>
+              <dd className={`font-semibold text-slate-800 ${k === 'Address' ? 'break-words' : 'break-all'}`}>{v}</dd>
             </div>
           ))}
         </dl>
